@@ -15,6 +15,9 @@ concurrency:
   group: insta-publish   # 두 번 겹쳐 돌아 중복 게시되는 것 방지
   cancel-in-progress: false
 
+permissions:
+  contents: write   # 사진 임시 업로드(media 브랜치)용
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -32,6 +35,8 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           DRIVE_QUEUE_FOLDER_ID: ${{ secrets.DRIVE_QUEUE_FOLDER_ID }}
           GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STORAGE: ${{ secrets.STORAGE || 'github' }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

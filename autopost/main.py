@@ -10,7 +10,7 @@ from . import media
 from .config import Config
 from .drive import KST, Drive, PostFolder
 from .instagram import Instagram
-from .storage import PublicBucket
+from .storage import GitBranchBucket, PublicBucket
 
 MAX_PER_RUN = int(os.environ.get("MAX_PER_RUN", "1"))
 CAPTION_NAMES = {"캡션", "caption"}
@@ -50,6 +50,7 @@ def process(post: PostFolder, drive: Drive, ig: Instagram, bucket: PublicBucket,
                 raw = drive.download(images[0])
                 jpg = media.to_instagram_jpeg(raw, media.target_ratio(raw), cfg.fit_mode)
                 cover_url = bucket.put(f"{prefix}/cover.jpg", jpg, "image/jpeg")
+            bucket.flush()
             if cfg.dry_run:
                 return f"(시험 실행) 릴스 준비 완료: {video_url}"
             media_id = ig.publish_reel(video_url, text, cover_url)
@@ -60,6 +61,7 @@ def process(post: PostFolder, drive: Drive, ig: Instagram, bucket: PublicBucket,
             for i, raw in enumerate(raws, 1):
                 jpg = media.to_instagram_jpeg(raw, ratio, cfg.fit_mode)
                 urls.append(bucket.put(f"{prefix}/{i:02d}.jpg", jpg, "image/jpeg"))
+            bucket.flush()
             if cfg.dry_run:
                 return f"(시험 실행) 사진 {len(urls)}장 준비 완료, 첫 장: {urls[0]}"
             media_id = ig.publish_images(urls, text)
@@ -67,14 +69,19 @@ def process(post: PostFolder, drive: Drive, ig: Instagram, bucket: PublicBucket,
     finally:
         if not cfg.dry_run:
             bucket.delete_prefix(prefix + "/")
+        else:
+            print("시험 실행이라 올린 사진을 지우지 않았습니다. 주소로 확인해 보세요.")
 
 
 def main() -> int:
     cfg = Config.from_env()
     drive = Drive(cfg.google_sa_info)
     ig = Instagram(cfg.ig_access_token, cfg.ig_user_id, cfg.graph_version, host=cfg.graph_host)
-    bucket = PublicBucket(cfg.r2_account_id, cfg.r2_access_key, cfg.r2_secret_key,
-                          cfg.r2_bucket, cfg.r2_public_base)
+    if cfg.storage == "r2":
+        bucket = PublicBucket(cfg.r2_account_id, cfg.r2_access_key, cfg.r2_secret_key,
+                              cfg.r2_bucket, cfg.r2_public_base)
+    else:
+        bucket = GitBranchBucket(cfg.github_repo)
 
     now = datetime.now(KST)
     posts = drive.pending_posts(cfg.drive_queue_folder_id, now)

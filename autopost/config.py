@@ -21,7 +21,10 @@ class Config:
     # 구글 드라이브
     drive_queue_folder_id: str
     google_sa_info: dict
-    # Cloudflare R2 (사진을 공개 주소로 잠깐 올려두는 곳)
+    # 사진을 공개 주소로 잠깐 올려두는 곳: github(공개 저장소 media 브랜치) 또는 r2
+    storage: str
+    github_repo: str
+    # Cloudflare R2
     r2_account_id: str
     r2_access_key: str
     r2_secret_key: str
@@ -33,6 +36,8 @@ class Config:
 
     @classmethod
     def from_env(cls) -> "Config":
+        storage = os.environ.get("STORAGE", "github")
+        r2 = _req if storage == "r2" else (lambda n: os.environ.get(n, ""))
         return cls(
             ig_access_token=_req("IG_ACCESS_TOKEN"),
             ig_user_id=_req("IG_USER_ID"),
@@ -40,11 +45,13 @@ class Config:
             graph_host=os.environ.get("IG_GRAPH_HOST", "graph.instagram.com"),
             drive_queue_folder_id=_req("DRIVE_QUEUE_FOLDER_ID"),
             google_sa_info=json.loads(_req("GOOGLE_SA_JSON")),
-            r2_account_id=_req("R2_ACCOUNT_ID"),
-            r2_access_key=_req("R2_ACCESS_KEY_ID"),
-            r2_secret_key=_req("R2_SECRET_ACCESS_KEY"),
-            r2_bucket=_req("R2_BUCKET"),
-            r2_public_base=_req("R2_PUBLIC_BASE_URL").rstrip("/"),
+            storage=storage,
+            github_repo=os.environ.get("GITHUB_REPOSITORY", ""),
+            r2_account_id=r2("R2_ACCOUNT_ID"),
+            r2_access_key=r2("R2_ACCESS_KEY_ID"),
+            r2_secret_key=r2("R2_SECRET_ACCESS_KEY"),
+            r2_bucket=r2("R2_BUCKET"),
+            r2_public_base=r2("R2_PUBLIC_BASE_URL").rstrip("/"),
             fit_mode=os.environ.get("FIT_MODE", "crop"),
             dry_run=os.environ.get("DRY_RUN", "0") == "1",
         )

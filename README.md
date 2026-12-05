@@ -131,6 +131,7 @@ unset T
 | `IG_USER_ID` | 1-6 의 user_id |
 | `DRIVE_QUEUE_FOLDER_ID` | 3-1 의 폴더 ID |
 | `GOOGLE_SA_JSON` | 3-1 JSON 키 파일 내용 전체 |
+| `STORAGE` (선택) | 기본 `github`: 공개 저장소의 `media` 브랜치에 사진을 잠깐 올림(추가 가입 없음). `r2`로 바꾸면 아래 R2 값 필요 |
 | `R2_ACCOUNT_ID` | Cloudflare 계정 ID |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | 3-2 의 키 |
 | `R2_BUCKET` | 버킷 이름 |

@@ -67,10 +67,10 @@
 ### 1-6. 연결 확인 (1분, zsh 터미널)
 ```
 read -rs "T?토큰 붙여넣고 엔터: "; echo
-curl -s "https://graph.facebook.com/v27.0/17841461590520361?fields=id,username&access_token=$T"; echo
+curl -s "https://graph.facebook.com/v27.0/<인스타 계정 번호>?fields=id,username&access_token=$T"; echo
 unset T
 ```
-`"username":"liverani_llewyn"` 이 나오면 끝입니다. (2026-12-05 확인 완료, IG_USER_ID = 17841461590520361)
+`"username":"liverani_llewyn"` 이 나오면 끝입니다. (2026-12-05 확인 완료, IG_USER_ID = <인스타 계정 번호>)
 
 ---
 
